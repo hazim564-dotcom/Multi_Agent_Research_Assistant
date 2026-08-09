@@ -1,5 +1,9 @@
 .venv/
 .env
+*.db
+node_modules/
+frontend/dist/
+frontend/.env
 __pycache__/
 *.pyc
 *.pyo

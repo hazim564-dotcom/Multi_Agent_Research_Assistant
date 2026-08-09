@@ -79,6 +79,45 @@ Provide your evaluation:
 
 Your response:
 """
+
+# Fact-Checker Prompt
+fact_checker_prompt_template = """You are a meticulous fact-checking agent. Your only job is to verify
+that every factual claim, statistic, date, name, and attribution in the draft below is actually
+backed by the source material that was gathered during research. You do not judge writing quality —
+that is the Critiquer's job. You judge evidence.
+
+Main Task: {main_task}
+
+Draft Report To Verify:
+{draft}
+
+Source Material Actually Retrieved (title, URL, and content snippet from each web/arXiv/Wikipedia hit):
+{sources_text}
+
+Instructions:
+1. Extract the concrete factual claims from the draft (statistics, dates, quotes, named findings,
+   attributions to specific people/organizations/papers).
+2. For each claim, check whether it is supported by content in the source material above.
+3. A claim is "unsupported" if no source snippet contains information that backs it up, or if the
+   draft misrepresents what a source actually says.
+4. General framing, transitions, and analysis do not need individual citations — only concrete
+   factual assertions do.
+
+Respond with ONLY a JSON object (no other text, no markdown fences):
+
+{{
+  "verdict": "APPROVED" or "NEEDS_RESEARCH",
+  "unsupported_claims": ["specific claim from the draft that lacks source support", ...],
+  "follow_up_query": "a specific, targeted search query that would find sourcing for the most
+    important unsupported claim (empty string \"\" if verdict is APPROVED)"
+}}
+
+Rules:
+- If every material claim is supported (or the draft has no unsupported factual claims), verdict
+  must be "APPROVED" and unsupported_claims must be an empty list.
+- If there are unsupported claims, verdict must be "NEEDS_RESEARCH", list them concretely, and give
+  ONE targeted follow_up_query the Researcher can run to find sourcing for the most important gap.
+"""
 # # prompts.py
 
 # from langchain_core.prompts import PromptTemplate
